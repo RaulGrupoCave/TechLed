@@ -1,0 +1,2 @@
+# Sin enlaces simbólicos: en Windows, "netlify dev" no puede copiarlos sin permisos de administrador.
+nodeLinker: hoisted

@@ -1,0 +1,18 @@
+# En Netlify, "Base directory" debe ser rastreo_web (el proyecto está en esa carpeta del repositorio).
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+[dev]
+  command = "pnpm dev"
+  targetPort = 5173
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"

@@ -1,122 +1,151 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import type { Session } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { Campo } from './componentes/Campo'
+import { Logo } from './componentes/Logo'
+import { Panel } from './componentes/Panel'
+import { mensajeError, supabase } from './lib/supabase'
+import type { Perfil } from './lib/tipos'
+import { Acceso } from './paginas/Acceso'
+import { Garantias } from './paginas/Garantias'
+import { Importaciones } from './paginas/Importaciones'
+import { Usuarios } from './paginas/Usuarios'
 
-function App() {
-  const [count, setCount] = useState(0)
+function suscribirHash(avisar: () => void) {
+  window.addEventListener('hashchange', avisar)
+  return () => window.removeEventListener('hashchange', avisar)
+}
+
+export default function App() {
+  const [sesion, setSesion] = useState<Session | null | undefined>(undefined)
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_evento, s) => setSesion(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (sesion === undefined) return null
+  if (!sesion) return <Acceso />
+  return <Portal key={sesion.user.id} usuarioId={sesion.user.id} />
+}
+
+function Portal({ usuarioId }: { usuarioId: string }) {
+  // undefined: cargando. null: tiene cuenta pero no acceso a este portal.
+  const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined)
+  const [error, setError] = useState('')
+  const [verCuenta, setVerCuenta] = useState(false)
+  const hash = useSyncExternalStore(suscribirHash, () => window.location.hash)
+
+  const cargarPerfil = useCallback(
+    () =>
+      supabase
+        .from('perfiles')
+        .select('id, nombre, correo, es_admin, activo, garantias, importaciones, ver_montos')
+        .eq('id', usuarioId)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (error) setError(mensajeError(error))
+          else setPerfil(data as Perfil | null)
+        }),
+    [usuarioId],
+  )
+  useEffect(() => {
+    void cargarPerfil()
+  }, [cargarPerfil])
+
+  const salir = () => void supabase.auth.signOut({ scope: 'local' })
+
+  if (perfil === undefined && !error) return <p className="vacio">Cargando…</p>
+
+  const admin = perfil?.es_admin ?? false
+  const garantias = admin ? 'editar' : (perfil?.garantias ?? 'ninguno')
+  const importaciones = admin ? 'editar' : (perfil?.importaciones ?? 'ninguno')
+  const paginas = perfil?.activo
+    ? [
+        garantias !== 'ninguno' && {
+          ruta: '#/garantias',
+          nombre: 'Garantías',
+          vista: <Garantias puedeEditar={garantias === 'editar'} />,
+        },
+        importaciones !== 'ninguno' && {
+          ruta: '#/importaciones',
+          nombre: 'Importaciones',
+          vista: <Importaciones puedeEditar={importaciones === 'editar'} veMontos={admin || perfil.ver_montos} />,
+        },
+        admin && {
+          ruta: '#/usuarios',
+          nombre: 'Usuarios',
+          vista: <Usuarios alCambiarPermisos={() => void cargarPerfil()} />,
+        },
+      ].filter((p) => p !== false)
+    : []
+  const actual = paginas.find((p) => p.ruta === hash) ?? paginas[0]
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <header className="barra">
+        <Logo />
+        <nav aria-label="Módulos">
+          {paginas.map((p) => (
+            <a key={p.ruta} href={p.ruta} aria-current={p === actual ? 'page' : undefined}>
+              {p.nombre}
+            </a>
+          ))}
+        </nav>
+        <div className="cuenta">
+          {perfil && (
+            <button className="boton-plano" onClick={() => setVerCuenta(true)}>
+              Mi cuenta
+            </button>
+          )}
+          <button className="boton-plano" onClick={salir}>
+            Salir
+          </button>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+      </header>
+
+      {actual ? (
+        actual.vista
+      ) : (
+        <p className={error ? 'error aviso' : 'vacio'}>
+          {error ||
+            (perfil && !perfil.activo
+              ? 'Tu cuenta está desactivada. Habla con el administrador del portal.'
+              : 'Tu cuenta todavía no tiene acceso a ningún módulo. Pídeselo al administrador del portal.')}
+        </p>
+      )}
+
+      {verCuenta && perfil && (
+        <Panel
+          titulo={perfil.nombre}
+          textoGuardar="Cambiar contraseña"
+          alCerrar={() => setVerCuenta(false)}
+          alGuardar={async (datos) => {
+            if (datos.get('clave') !== datos.get('repetida')) throw new Error('Las dos contraseñas no son iguales.')
+            const { error } = await supabase.auth.updateUser({ password: String(datos.get('clave')) })
+            if (error)
+              throw error.code === 'same_password' ? new Error('La nueva contraseña debe ser distinta a la actual.') : error
+          }}
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+          <p className="ancho ayuda">{perfil.correo}</p>
+          <Campo
+            etiqueta="Nueva contraseña"
+            name="clave"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+            ayuda="Mínimo 8 caracteres"
+          />
+          <Campo
+            etiqueta="Repite la contraseña"
+            name="repetida"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
+        </Panel>
+      )}
     </>
   )
 }
-
-export default App
