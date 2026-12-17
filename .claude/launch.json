@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portal",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd rastreo_web && netlify dev --no-open --offline"
+      ],
+      "port": 8888
+    },
+    {
+      "name": "portal-base-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd rastreo_web && set VITE_SUPABASE_URL=http://localhost:54321&& pnpm exec vite --mode base-local --port 5199 --strictPort"
+      ],
+      "port": 5199
+    }
+  ]
+}
