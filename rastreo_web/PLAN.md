@@ -91,8 +91,8 @@ Probado el 2026-12-16 con cuentas y datos de prueba, ya borrados. Se corrigió l
 
 ## Fase 5 — Publicar en Netlify
 
-- [ ] Crear el sitio con *Base directory* = `rastreo_web`
-- [ ] Usuario: poner las tres variables de `.env.example` en Netlify
+- [x] Crear el sitio con *Base directory* = `rastreo_web` (https://techled.netlify.app, 2026-12-17)
+- [x] Usuario: poner las tres variables de `.env.example` en Netlify
 - [ ] Probar el sitio publicado con un usuario administrador y uno limitado
 - [ ] Reemplazar el README de la plantilla por uno del proyecto
 - [ ] Crear los usuarios del equipo
