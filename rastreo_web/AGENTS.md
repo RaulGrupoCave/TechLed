@@ -91,6 +91,7 @@ Las variables están en `.env.example`. Copiarlo como `.env.local`, que git igno
 
 ### Git
 - Rama principal `main`. El repositorio es la carpeta `TechLed` y el proyecto está en `rastreo_web/`.
+- Las pruebas se hacen en la rama `dev`. Netlify solo publica `main` (regla `ignore` de `netlify.toml`): un push a `dev` no gasta créditos. Para publicar, se fusiona `dev` en `main` y se sube `main`.
 - Commits en español, pequeños y descriptivos, solo cuando el usuario los pida.
 
 ## 5. Documentos del proyecto
