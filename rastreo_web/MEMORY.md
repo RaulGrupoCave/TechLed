@@ -35,6 +35,7 @@ Memoria compartida del proyecto. Leer siempre al empezar y mantenerla corta. **A
 | 2026-12-16 | En marca, modelo, método, vendedor y cliente la lista también acepta un texto nuevo: se escribe en el buscador y se elige «Usar “…”». |
 | 2026-12-16 | Al agregar una garantía la marca empieza vacía, sin LG predeterminado: el usuario agregará más marcas en producción. |
 | 2026-12-16 | Los usuarios se crean desde la web, en la pantalla Usuarios y solo por un administrador. `pnpm dev` también atiende `/api/usuarios` (complemento en `vite.config.ts` que usa la misma función de Netlify): antes solo lo hacía `netlify dev` y fallaba con 404. |
+| 2026-12-16 | El usuario pidió que la persona elija su propia contraseña al entrar, tanto en una cuenta nueva como cuando un administrador se la cambia. La marca es `debe_cambiar_clave` en `user_metadata` de la cuenta, así no hizo falta cambiar las tablas. Es una ayuda de la pantalla, no un control de seguridad: la base no la comprueba. No se aplica a cuentas anteriores ni al administrador que cambia la suya. |
 | 2026-12-16 | El logo se redibujó en vector a partir de una imagen de 310×85 px. Si aparece el archivo original, reemplazar los trazos de `Logo.tsx` y `public/favicon.svg`. |
 | 2026-12-16 | Los colores de estado (azul, ámbar, verde, rojo) no son de marca y se mantienen. La tira de Importaciones es negra con LEDs menta, como una tira LED real. |
 

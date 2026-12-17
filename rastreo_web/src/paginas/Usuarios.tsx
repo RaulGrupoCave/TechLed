@@ -159,7 +159,7 @@ export function Usuarios({ alCambiarPermisos }: { alCambiarPermisos: () => void 
               autoComplete="new-password"
               minLength={8}
               required={!u}
-              ayuda={u ? 'Déjala vacía para no cambiarla' : 'Mínimo 8 caracteres. La persona puede cambiarla en Mi cuenta.'}
+              ayuda={u ? 'Déjala vacía para no cambiarla. Si la cambias, la persona elegirá una propia al entrar.' : 'Mínimo 8 caracteres. La persona la cambiará al entrar por primera vez.'}
             />
           </div>
           <label className="casilla ancho">

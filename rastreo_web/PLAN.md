@@ -66,6 +66,7 @@ Esquema `portal`. El detalle está en `supabase/portal/01_esquema.sql`.
 - [x] `pnpm build` y `pnpm lint` sin errores
 - [x] Comprobar que la función de usuarios rechaza llamadas sin sesión o con sesión falsa
 - [x] Crear usuarios y cambiar contraseñas también con `pnpm dev`, no solo con `netlify dev`
+- [x] Pedir a la persona que cambie la contraseña que le dio un administrador (cuenta nueva o cambio) al entrar
 
 ## Fase 3 — Pruebas en el navegador (base local)
 

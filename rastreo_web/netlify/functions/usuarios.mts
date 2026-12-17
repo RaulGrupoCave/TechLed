@@ -38,7 +38,12 @@ export default async (req: Request) => {
     // La base de cuentas es compartida: solo se tocan las que pertenecen a este portal.
     const { data: perfil } = await comoUsuario.from('perfiles').select('id').eq('id', String(datos.id)).maybeSingle()
     if (!perfil) return responder(404, 'Ese usuario no existe en el portal.')
-    const { error } = await admin.updateUserById(perfil.id as string, { password: datos.clave })
+    // Si la cambia para otra persona, esa persona deberá elegir una propia al entrar.
+    const { data: quien } = await comoUsuario.auth.getUser(token)
+    const { error } = await admin.updateUserById(perfil.id as string, {
+      password: datos.clave,
+      user_metadata: { debe_cambiar_clave: quien.user?.id !== perfil.id },
+    })
     return error ? responder(400, error.message) : responder(200)
   }
 
@@ -48,7 +53,12 @@ export default async (req: Request) => {
   if (!ACCESOS.includes(String(datos.garantias)) || !ACCESOS.includes(String(datos.importaciones)))
     return responder(400, 'Permisos no válidos.')
 
-  const { data, error } = await admin.createUser({ email: correo, password: datos.clave, email_confirm: true })
+  const { data, error } = await admin.createUser({
+    email: correo,
+    password: datos.clave,
+    email_confirm: true,
+    user_metadata: { debe_cambiar_clave: true }, // el portal pide una contraseña propia al entrar
+  })
   if (error) return responder(400, error.code === 'email_exists' ? 'Ya existe una cuenta con ese correo.' : error.message)
 
   const { error: errorPerfil } = await comoUsuario.from('perfiles').insert({

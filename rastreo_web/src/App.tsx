@@ -6,6 +6,7 @@ import { Panel } from './componentes/Panel'
 import { mensajeError, supabase } from './lib/supabase'
 import type { Perfil } from './lib/tipos'
 import { Acceso } from './paginas/Acceso'
+import { CambiarClave } from './paginas/CambiarClave'
 import { Garantias } from './paginas/Garantias'
 import { Importaciones } from './paginas/Importaciones'
 import { Usuarios } from './paginas/Usuarios'
@@ -25,6 +26,7 @@ export default function App() {
 
   if (sesion === undefined) return null
   if (!sesion) return <Acceso />
+  if (sesion.user.user_metadata.debe_cambiar_clave === true) return <CambiarClave correo={sesion.user.email} />
   return <Portal key={sesion.user.id} usuarioId={sesion.user.id} />
 }
 

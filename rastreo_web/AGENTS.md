@@ -23,7 +23,7 @@ No todos ven todo ni pueden editar todo: un administrador define los permisos de
 
 ```
 src/App.tsx                    ← sesión, barra y qué módulos ve cada persona
-src/paginas/                   ← Acceso, Garantias, Importaciones, Usuarios
+src/paginas/                   ← Acceso, CambiarClave, Garantias, Importaciones, Usuarios
 src/componentes/Panel.tsx      ← panel lateral con formulario (agregar, editar o solo ver)
 src/componentes/Lista.tsx      ← lista desplegable con buscador dentro (formularios y tabla)
 src/componentes/Logo.tsx       ← logo de TechLed en vector
